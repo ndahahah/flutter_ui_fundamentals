@@ -1642,7 +1642,7 @@ class _FavoriteExperimentPageState extends State<FavoriteExperimentPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: debugBar('Eksperimen Favorites'),
+      appBar: debugBar('Favorites'),
       body: Column(
         children: [
           const Padding(
