@@ -1516,7 +1516,7 @@ class _CaseDPageState extends State<CaseDPage> {
   int pushCount = 0;
 
   Future<void> openNext() async {
-    if (fixed && isNavigating) return; // guard aksi ganda
+    if (fixed && isNavigating) return;
     isNavigating = true;
     setState(() => pushCount++);
     await Navigator.push(
@@ -1570,7 +1570,7 @@ class StateInfoCard extends StatefulWidget {
 }
 
 class _StateInfoCardState extends State<StateInfoCard> {
-  bool showDetail = false; // local state
+  bool showDetail = false;
 
   @override
   Widget build(BuildContext context) {
@@ -1619,7 +1619,6 @@ class FavoriteExperimentPage extends StatefulWidget {
 }
 
 class _FavoriteExperimentPageState extends State<FavoriteExperimentPage> {
-  // satu sumber data favorites di parent
   final List<String> favorites = [];
 
   final List<String> titles = const [
@@ -1630,7 +1629,6 @@ class _FavoriteExperimentPageState extends State<FavoriteExperimentPage> {
     'State Management',
   ];
 
-  // callback yang dipanggil child untuk mengubah favorites
   void toggleFavorite(String title) {
     setState(() {
       if (favorites.contains(title)) {
@@ -1665,7 +1663,6 @@ class _FavoriteExperimentPageState extends State<FavoriteExperimentPage> {
   }
 }
 
-// child pertama: hanya menampilkan ringkasan favorites
 class FavoriteSummary extends StatelessWidget {
   final List<String> favorites;
 
@@ -1690,7 +1687,6 @@ class FavoriteSummary extends StatelessWidget {
   }
 }
 
-// child kedua: daftar course, meneruskan data lagi ke CourseTile
 class CourseListChild extends StatelessWidget {
   final List<String> titles;
   final List<String> favorites;
@@ -1720,7 +1716,6 @@ class CourseListChild extends StatelessWidget {
   }
 }
 
-// cucu: data dan callback sampai ke sini setelah melewati dua lapis constructor
 class CourseTile extends StatelessWidget {
   final String title;
   final bool isFavorite;
