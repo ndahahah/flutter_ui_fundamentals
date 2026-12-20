@@ -3,28 +3,14 @@ import 'package:provider/provider.dart';
 
 import '../constants.dart';
 import '../providers/course_provider.dart';
-import '../services/course_service.dart';
 import '../utils/responsive.dart';
 import '../widgets/breakpoint_layouts.dart';
 import '../widgets/course_card.dart';
 import '../widgets/summary_card.dart';
 import 'detail_page.dart';
 
-class HomePage extends StatefulWidget {
+class HomePage extends StatelessWidget {
   const HomePage({super.key});
-
-  @override
-  State<HomePage> createState() => _HomePageState();
-}
-
-class _HomePageState extends State<HomePage> {
-  late Future<Map<String, dynamic>> studentFuture;
-
-  @override
-  void initState() {
-    super.initState();
-    studentFuture = loadStudentData();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -42,50 +28,54 @@ class _HomePageState extends State<HomePage> {
         foregroundColor: Colors.white,
         elevation: 0,
       ),
-      body: FutureBuilder<Map<String, dynamic>>(
-        future: studentFuture,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
+      body: Builder(
+        builder: (context) {
+          final provider = context.watch<CourseProvider>();
+
+          if (provider.isLoading) {
             return const Center(child: CircularProgressIndicator());
           }
 
-          if (snapshot.hasError) {
+          if (provider.error != null) {
             return Center(
               child: Container(
                 width: double.infinity,
                 margin: const EdgeInsets.all(20),
                 padding: const EdgeInsets.all(16),
                 color: Colors.purple.shade50,
-                child: Text(
-                  'Gagal memuat data: ${snapshot.error}',
-                  style: const TextStyle(color: Colors.black87, fontSize: 13),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Gagal memuat data: ${provider.error}',
+                      style: const TextStyle(
+                        color: Colors.black87,
+                        fontSize: 13,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    ElevatedButton(
+                      onPressed: () => provider.loadCourses(),
+                      child: const Text('Coba lagi'),
+                    ),
+                  ],
                 ),
               ),
             );
           }
 
-          if (!snapshot.hasData) {
-            return const Center(child: Text('Data tidak tersedia'));
-          }
+          final courses = provider.courses;
 
-          final data = snapshot.data!;
-          final student = data['student'] as Map<String, dynamic>;
-          final courses = data['courses'] as List<dynamic>;
-
-          final completed = courses
-              .where((item) => item['status'] == 'done')
-              .length;
+          final completed = courses.where((c) => c.status == 'done').length;
 
           final progress = courses.isEmpty
               ? 0
               : (completed * 100 / courses.length).round();
 
-          final activeCourses = courses.where(
-            (item) => item['status'] == 'active',
-          );
+          final activeCourses = courses.where((c) => c.status == 'active');
 
           final activeCourse = activeCourses.isNotEmpty
-              ? activeCourses.first as Map<String, dynamic>
+              ? activeCourses.first
               : null;
 
           return SingleChildScrollView(
@@ -350,7 +340,7 @@ class _HomePageState extends State<HomePage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'NIM: ${student['nim']}',
+                        'NIM: $studentId',
                         style: const TextStyle(
                           fontWeight: FontWeight.bold,
                           color: Colors.black87,
@@ -358,7 +348,7 @@ class _HomePageState extends State<HomePage> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'Nama: ${student['name']}',
+                        'Nama: $studentName',
                         style: const TextStyle(color: Colors.black87),
                       ),
                     ],
@@ -389,7 +379,7 @@ class _HomePageState extends State<HomePage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            activeCourse?['title'] ?? 'Learning Dashboard',
+                            activeCourse?.title ?? 'Learning Dashboard',
                             style: const TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 15,
@@ -399,7 +389,7 @@ class _HomePageState extends State<HomePage> {
                           Text(
                             activeCourse == null
                                 ? 'Semua materi'
-                                : 'Kode: ${activeCourse['code']}',
+                                : 'Kode: ${activeCourse.code}',
                             style: TextStyle(
                               color: Colors.grey.shade700,
                               fontSize: 13,
@@ -468,26 +458,7 @@ class _HomePageState extends State<HomePage> {
                       ),
                       itemCount: courses.length,
                       itemBuilder: (context, index) {
-                        final course = courses[index] as Map<String, dynamic>;
-                        final status = course['status'] as String;
-
-                        final statusText = status == 'done'
-                            ? 'Selesai'
-                            : status == 'active'
-                            ? 'Berjalan'
-                            : 'Belum';
-
-                        final statusColor = status == 'done'
-                            ? Colors.green.shade700
-                            : status == 'active'
-                            ? Colors.deepOrange
-                            : Colors.grey.shade600;
-
-                        return CourseCard(
-                          course: course,
-                          statusText: statusText,
-                          statusColor: statusColor,
-                        );
+                        return CourseCard(course: courses[index]);
                       },
                     );
                   },
@@ -497,7 +468,7 @@ class _HomePageState extends State<HomePage> {
 
                 Center(
                   child: Text(
-                    'Data list dimuat dari JSON statik',
+                    'Data dimuat melalui Provider, Repository, dan Service',
                     style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
                   ),
                 ),

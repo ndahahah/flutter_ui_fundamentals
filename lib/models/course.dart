@@ -13,6 +13,12 @@ class Course {
     this.category = 'Umum',
   });
 
+  String get statusLabel {
+    if (status == 'done') return 'Selesai';
+    if (status == 'active') return 'Berjalan';
+    return 'Belum';
+  }
+
   factory Course.fromJson(Map<String, dynamic> json) {
     return Course(
       code: json['code'] as String,

@@ -2,22 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../constants.dart';
+import '../models/course.dart';
 import '../providers/course_provider.dart';
 
 class CourseDetailPage extends StatelessWidget {
-  final Map<String, dynamic> course;
+  final Course course;
 
   const CourseDetailPage({super.key, required this.course});
 
   @override
   Widget build(BuildContext context) {
-    final code = course['code'] as String;
-    final status = course['status'] as String;
-    final statusText = status == 'done'
-        ? 'Selesai'
-        : status == 'active'
-        ? 'Berjalan'
-        : 'Belum';
+    final code = course.code;
 
     return Scaffold(
       appBar: AppBar(
@@ -31,13 +26,13 @@ class CourseDetailPage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              course['title'] as String,
+              course.title,
               style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 12),
-            Text('Kode: ${course['code']}'),
-            Text('SKS: ${course['credits']}'),
-            Text('Status: $statusText'),
+            Text('Kode: ${course.code}'),
+            Text('SKS: ${course.credits}'),
+            Text('Status: ${course.statusLabel}'),
             Consumer<CourseProvider>(
               builder: (context, provider, child) {
                 final isFavorite = provider.isFavorite(code);
@@ -60,7 +55,7 @@ class CourseDetailPage extends StatelessWidget {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text(
-                                '${course['title']} ditambahkan ke favorite '
+                                '${course.title} ditambahkan ke favorite '
                                 '($studentId - $studentName)',
                               ),
                             ),

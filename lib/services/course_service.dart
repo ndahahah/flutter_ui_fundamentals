@@ -20,5 +20,3 @@ class CourseService {
         .toList();
   }
 }
-
-Future<Map<String, dynamic>> loadStudentData() => CourseService().loadData();

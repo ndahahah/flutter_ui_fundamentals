@@ -2,20 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../constants.dart';
+import '../models/course.dart';
 import '../providers/course_provider.dart';
 import '../screens/course_detail_page.dart';
 
 class CourseCard extends StatelessWidget {
-  final Map<String, dynamic> course;
-  final String statusText;
-  final Color statusColor;
+  final Course course;
 
-  const CourseCard({
-    super.key,
-    required this.course,
-    required this.statusText,
-    required this.statusColor,
-  });
+  const CourseCard({super.key, required this.course});
+
+  Color get statusColor {
+    if (course.status == 'done') return Colors.green.shade700;
+    if (course.status == 'active') return Colors.deepOrange;
+    return Colors.grey.shade600;
+  }
 
   void showCourseInfo(BuildContext context) {
     showModalBottomSheet(
@@ -27,13 +27,13 @@ class CourseCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              course['title'] as String,
+              course.title,
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
-            Text('Kode: ${course['code']}'),
-            Text('SKS: ${course['credits']}'),
-            Text('Status: $statusText'),
+            Text('Kode: ${course.code}'),
+            Text('SKS: ${course.credits}'),
+            Text('Status: ${course.statusLabel}'),
             const Divider(height: 24),
             const Text('Nama: $studentName'),
             const Text('NIM: $studentId'),
@@ -45,9 +45,6 @@ class CourseCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final code = course['code'] as String;
-    final category = course['category'] ?? 'Umum';
-
     return Material(
       color: Colors.white,
       shape: RoundedRectangleBorder(
@@ -72,7 +69,7 @@ class CourseCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      course['title'] as String,
+                      course.title,
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
@@ -80,8 +77,8 @@ class CourseCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      '$statusText • ${course['code']} • '
-                      '${course['credits']} SKS • $category',
+                      '${course.statusLabel} • ${course.code} • '
+                      '${course.credits} SKS • ${course.category}',
                       style: TextStyle(color: statusColor, fontSize: 12),
                     ),
                   ],
@@ -90,11 +87,11 @@ class CourseCard extends StatelessWidget {
               IconButton(
                 tooltip: 'Favorite',
                 onPressed: () {
-                  context.read<CourseProvider>().toggleFavorite(code);
+                  context.read<CourseProvider>().toggleFavorite(course.code);
                 },
                 icon: Consumer<CourseProvider>(
                   builder: (context, provider, child) {
-                    final isFavorite = provider.isFavorite(code);
+                    final isFavorite = provider.isFavorite(course.code);
                     return Icon(
                       isFavorite ? Icons.favorite : Icons.favorite_border,
                       color: isFavorite ? Colors.red : Colors.grey,
