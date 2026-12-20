@@ -1,11 +1,9 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import 'course_state.dart';
 import 'models/course.dart';
+import 'services/course_service.dart';
 
 const String studentName = 'Putu Indah Susanti';
 const String studentId = '2415051079';
@@ -25,13 +23,7 @@ int columnsFor(double width) {
   return 3;
 }
 
-Future<Map<String, dynamic>> loadStudentData() async {
-  final jsonString = await rootBundle.loadString(
-    'assets/data/student_data.json',
-  );
-
-  return jsonDecode(jsonString) as Map<String, dynamic>;
-}
+Future<Map<String, dynamic>> loadStudentData() => CourseService().loadData();
 
 void main() {
   runApp(
@@ -2084,20 +2076,20 @@ class CourseModelPage extends StatefulWidget {
 }
 
 class _CourseModelPageState extends State<CourseModelPage> {
-  late Future<Map<String, dynamic>> studentFuture;
+  late Future<List<Course>> coursesFuture;
 
   @override
   void initState() {
     super.initState();
-    studentFuture = loadStudentData();
+    coursesFuture = CourseService().loadCourses();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: debugBar('Model Course'),
-      body: FutureBuilder<Map<String, dynamic>>(
-        future: studentFuture,
+      appBar: debugBar('Model dan Service'),
+      body: FutureBuilder<List<Course>>(
+        future: coursesFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
@@ -2107,9 +2099,7 @@ class _CourseModelPageState extends State<CourseModelPage> {
             return Center(child: Text('Gagal memuat data: ${snapshot.error}'));
           }
 
-          final courses = (snapshot.data!['courses'] as List<dynamic>)
-              .map((item) => Course.fromJson(item as Map<String, dynamic>))
-              .toList();
+          final courses = snapshot.data!;
           final course = courses.first;
 
           return Padding(
@@ -2131,7 +2121,23 @@ class _CourseModelPageState extends State<CourseModelPage> {
                 Text('Status: ${course.status}'),
                 Text('Kategori: ${course.category}'),
                 const SizedBox(height: 20),
-                Text('Total course ter-parse: ${courses.length}'),
+                const Text(
+                  'Sumber data: CourseService.loadCourses()',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                Text('Total course dimuat: ${courses.length}'),
+                const SizedBox(height: 8),
+                Expanded(
+                  child: ListView(
+                    children: courses.map((c) {
+                      return ListTile(
+                        dense: true,
+                        title: Text(c.title),
+                        subtitle: Text('${c.code} • ${c.credits} SKS'),
+                      );
+                    }).toList(),
+                  ),
+                ),
               ],
             ),
           );
