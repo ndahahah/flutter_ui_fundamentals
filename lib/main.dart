@@ -9,7 +9,9 @@ import 'services/course_service.dart';
 void main() {
   runApp(
     ChangeNotifierProvider(
-      create: (_) => CourseProvider(CourseRepository(CourseService())),
+      lazy: false,
+      create: (_) =>
+          CourseProvider(CourseRepository(CourseService()))..loadCourses(),
       child: const MyApp(),
     ),
   );

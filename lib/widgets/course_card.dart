@@ -1,22 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../constants.dart';
+import '../providers/course_provider.dart';
 import '../screens/course_detail_page.dart';
 
 class CourseCard extends StatelessWidget {
   final Map<String, dynamic> course;
   final String statusText;
   final Color statusColor;
-  final bool isFavorite;
-  final VoidCallback onFavoriteChanged;
 
   const CourseCard({
     super.key,
     required this.course,
     required this.statusText,
     required this.statusColor,
-    required this.isFavorite,
-    required this.onFavoriteChanged,
   });
 
   void showCourseInfo(BuildContext context) {
@@ -47,6 +45,7 @@ class CourseCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final code = course['code'] as String;
     final category = course['category'] ?? 'Umum';
 
     return Material(
@@ -57,23 +56,11 @@ class CourseCard extends StatelessWidget {
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(10),
-        onTap: () async {
-          final result = await Navigator.push<bool>(
+        onTap: () {
+          Navigator.push(
             context,
             MaterialPageRoute(builder: (_) => CourseDetailPage(course: course)),
           );
-
-          if (result == true && context.mounted) {
-            if (!isFavorite) onFavoriteChanged();
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  '${course['title']} ditambahkan ke favorite '
-                  '($studentId - $studentName)',
-                ),
-              ),
-            );
-          }
         },
         onLongPress: () => showCourseInfo(context),
         child: Padding(
@@ -102,10 +89,17 @@ class CourseCard extends StatelessWidget {
               ),
               IconButton(
                 tooltip: 'Favorite',
-                onPressed: onFavoriteChanged,
-                icon: Icon(
-                  isFavorite ? Icons.favorite : Icons.favorite_border,
-                  color: isFavorite ? Colors.red : Colors.grey,
+                onPressed: () {
+                  context.read<CourseProvider>().toggleFavorite(code);
+                },
+                icon: Consumer<CourseProvider>(
+                  builder: (context, provider, child) {
+                    final isFavorite = provider.isFavorite(code);
+                    return Icon(
+                      isFavorite ? Icons.favorite : Icons.favorite_border,
+                      color: isFavorite ? Colors.red : Colors.grey,
+                    );
+                  },
                 ),
               ),
             ],

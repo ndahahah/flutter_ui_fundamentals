@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'courses_page.dart';
+import 'favorites_page.dart';
 import 'home_page.dart';
 import 'profile_page.dart';
 
@@ -14,20 +15,11 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   int selectedIndex = 0;
 
-  final Set<String> favorites = {};
-
-  void toggleFavorite(String code) {
-    setState(() {
-      if (!favorites.remove(code)) {
-        favorites.add(code);
-      }
-    });
-  }
-
-  List<Widget> get pages => [
-    HomePage(favorites: favorites, onToggleFavorite: toggleFavorite),
-    CoursesPage(favorites: favorites, onToggleFavorite: toggleFavorite),
-    const ProfilePage(),
+  final List<Widget> pages = const [
+    HomePage(),
+    CoursesPage(),
+    FavoritesPage(),
+    ProfilePage(),
   ];
 
   Widget buildNavigationBar() {
@@ -39,6 +31,7 @@ class _MainShellState extends State<MainShell> {
       destinations: const [
         NavigationDestination(icon: Icon(Icons.home), label: 'Home'),
         NavigationDestination(icon: Icon(Icons.school), label: 'Courses'),
+        NavigationDestination(icon: Icon(Icons.favorite), label: 'Favorites'),
         NavigationDestination(icon: Icon(Icons.person), label: 'Profile'),
       ],
     );
@@ -56,6 +49,10 @@ class _MainShellState extends State<MainShell> {
         NavigationRailDestination(
           icon: Icon(Icons.school),
           label: Text('Courses'),
+        ),
+        NavigationRailDestination(
+          icon: Icon(Icons.favorite),
+          label: Text('Favorites'),
         ),
         NavigationRailDestination(
           icon: Icon(Icons.person),

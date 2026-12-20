@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../constants.dart';
+import '../providers/course_provider.dart';
 import '../services/course_service.dart';
 import '../utils/responsive.dart';
 import '../widgets/breakpoint_layouts.dart';
@@ -9,14 +11,7 @@ import '../widgets/summary_card.dart';
 import 'detail_page.dart';
 
 class HomePage extends StatefulWidget {
-  final Set<String> favorites;
-  final void Function(String) onToggleFavorite;
-
-  const HomePage({
-    super.key,
-    required this.favorites,
-    required this.onToggleFavorite,
-  });
+  const HomePage({super.key});
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -40,7 +35,7 @@ class _HomePageState extends State<HomePage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text(
-          'Learning Home',
+          'Learning Dashboard',
           style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
         backgroundColor: Colors.blue,
@@ -394,7 +389,7 @@ class _HomePageState extends State<HomePage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            activeCourse?['title'] ?? 'Learning Home',
+                            activeCourse?['title'] ?? 'Learning Dashboard',
                             style: const TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 15,
@@ -435,9 +430,13 @@ class _HomePageState extends State<HomePage> {
                     Expanded(child: buildSummaryCard('Progress', '$progress%')),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: buildSummaryCard(
-                        'Favorite',
-                        '${widget.favorites.length}',
+                      child: Consumer<CourseProvider>(
+                        builder: (context, provider, child) {
+                          return buildSummaryCard(
+                            'Favorite',
+                            '${provider.favoriteCount}',
+                          );
+                        },
                       ),
                     ),
                   ],
@@ -488,9 +487,6 @@ class _HomePageState extends State<HomePage> {
                           course: course,
                           statusText: statusText,
                           statusColor: statusColor,
-                          isFavorite: widget.favorites.contains(course['code']),
-                          onFavoriteChanged: () =>
-                              widget.onToggleFavorite(course['code'] as String),
                         );
                       },
                     );

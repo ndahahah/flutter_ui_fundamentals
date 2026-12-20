@@ -1,20 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../constants.dart';
+import '../providers/course_provider.dart';
 import '../services/course_service.dart';
 import '../utils/responsive.dart';
 import '../widgets/course_card.dart';
 import '../widgets/state_info_card.dart';
 
 class CoursesPage extends StatefulWidget {
-  final Set<String> favorites;
-  final void Function(String) onToggleFavorite;
-
-  const CoursesPage({
-    super.key,
-    required this.favorites,
-    required this.onToggleFavorite,
-  });
+  const CoursesPage({super.key});
 
   @override
   State<CoursesPage> createState() => _CoursesPageState();
@@ -78,7 +73,11 @@ class _CoursesPageState extends State<CoursesPage> {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Align(
                   alignment: Alignment.centerLeft,
-                  child: Text('Favorite: ${widget.favorites.length}'),
+                  child: Consumer<CourseProvider>(
+                    builder: (context, provider, child) {
+                      return Text('Favorite: ${provider.favoriteCount}');
+                    },
+                  ),
                 ),
               ),
               Padding(
@@ -131,11 +130,6 @@ class _CoursesPageState extends State<CoursesPage> {
                                 course: course,
                                 statusText: statusText,
                                 statusColor: statusColor,
-                                isFavorite: widget.favorites.contains(
-                                  course['code'],
-                                ),
-                                onFavoriteChanged: () => widget
-                                    .onToggleFavorite(course['code'] as String),
                               );
                             },
                           );
