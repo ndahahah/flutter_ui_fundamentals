@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import 'course_state.dart';
+import 'models/course.dart';
 
 const String studentName = 'Putu Indah Susanti';
 const String studentId = '2415051079';
@@ -1239,6 +1240,16 @@ class ProfilePage extends StatelessWidget {
               },
               child: const Text('Eksperimen Provider'),
             ),
+            const SizedBox(height: 12),
+            OutlinedButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const CourseModelPage()),
+                );
+              },
+              child: const Text('Eksperimen Model Course'),
+            ),
           ],
         ),
       ),
@@ -2061,6 +2072,71 @@ class FavoriteCountText extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
       ),
       child: Text('Favorite: ${provider.favoriteCount}'),
+    );
+  }
+}
+
+class CourseModelPage extends StatefulWidget {
+  const CourseModelPage({super.key});
+
+  @override
+  State<CourseModelPage> createState() => _CourseModelPageState();
+}
+
+class _CourseModelPageState extends State<CourseModelPage> {
+  late Future<Map<String, dynamic>> studentFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    studentFuture = loadStudentData();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: debugBar('Model Course'),
+      body: FutureBuilder<Map<String, dynamic>>(
+        future: studentFuture,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          if (snapshot.hasError || !snapshot.hasData) {
+            return Center(child: Text('Gagal memuat data: ${snapshot.error}'));
+          }
+
+          final courses = (snapshot.data!['courses'] as List<dynamic>)
+              .map((item) => Course.fromJson(item as Map<String, dynamic>))
+              .toList();
+          final course = courses.first;
+
+          return Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('$studentId - $studentName'),
+                const SizedBox(height: 20),
+                const Text(
+                  'Hasil Course.fromJson()',
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 10),
+                Text('Tipe: ${course.runtimeType}'),
+                Text('Kode: ${course.code}'),
+                Text('Judul: ${course.title}'),
+                Text('SKS: ${course.credits}'),
+                Text('Status: ${course.status}'),
+                Text('Kategori: ${course.category}'),
+                const SizedBox(height: 20),
+                Text('Total course ter-parse: ${courses.length}'),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 }
