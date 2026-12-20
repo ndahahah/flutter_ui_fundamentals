@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'course_state.dart';
+import 'models/course.dart';
 import 'repositories/course_repository.dart';
 import 'services/course_service.dart';
 
@@ -1154,95 +1155,113 @@ class ProfilePage extends StatelessWidget {
         elevation: 0,
       ),
       body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const CircleAvatar(
-              radius: 50,
-              backgroundColor: Colors.blue,
-              backgroundImage: AssetImage('assets/images/profile.jpg'),
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              studentName,
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 6),
-            const Text('NIM: $studentId'),
-            const SizedBox(height: 20),
-            ElevatedButton.icon(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const FeedbackFormPage()),
-                );
-              },
-              icon: const Icon(Icons.rate_review),
-              label: const Text('Isi Feedback'),
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const DebugChallengePage()),
-                );
-              },
-              child: const Text('Debugging Challenge'),
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const FavoriteExperimentPage(),
-                  ),
-                );
-              },
-              child: const Text('Eksperimen Favorites'),
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const ValueNotifierPage()),
-                );
-              },
-              child: const Text('Eksperimen ValueNotifier'),
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const ChangeNotifierPage()),
-                );
-              },
-              child: const Text('Eksperimen ChangeNotifier'),
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const ProviderDemoPage()),
-                );
-              },
-              child: const Text('Eksperimen Provider'),
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const CourseModelPage()),
-                );
-              },
-              child: const Text('Eksperimen Model Course'),
-            ),
-          ],
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const CircleAvatar(
+                radius: 50,
+                backgroundColor: Colors.blue,
+                backgroundImage: AssetImage('assets/images/profile.jpg'),
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                studentName,
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 6),
+              const Text('NIM: $studentId'),
+              const SizedBox(height: 20),
+              ElevatedButton.icon(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const FeedbackFormPage()),
+                  );
+                },
+                icon: const Icon(Icons.rate_review),
+                label: const Text('Isi Feedback'),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const DebugChallengePage(),
+                    ),
+                  );
+                },
+                child: const Text('Debugging Challenge'),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const FavoriteExperimentPage(),
+                    ),
+                  );
+                },
+                child: const Text('Eksperimen Favorites'),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const ValueNotifierPage(),
+                    ),
+                  );
+                },
+                child: const Text('Eksperimen ValueNotifier'),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const ChangeNotifierPage(),
+                    ),
+                  );
+                },
+                child: const Text('Eksperimen ChangeNotifier'),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const ProviderDemoPage()),
+                  );
+                },
+                child: const Text('Eksperimen Provider'),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const CourseModelPage()),
+                  );
+                },
+                child: const Text('Eksperimen Model Course'),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const AsyncStatePage()),
+                  );
+                },
+                child: const Text('Eksperimen Async State'),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -2140,5 +2159,116 @@ class _CourseModelPageState extends State<CourseModelPage> {
     }
 
     return Scaffold(appBar: debugBar('Repository'), body: body);
+  }
+}
+
+class DemoCourseRepository extends CourseRepository {
+  final bool shouldFail;
+
+  DemoCourseRepository({required this.shouldFail}) : super(CourseService());
+
+  @override
+  Future<List<Course>> getCourses() async {
+    await Future.delayed(const Duration(seconds: 2));
+    if (shouldFail) {
+      throw Exception('Gagal memuat data course');
+    }
+    return super.getCourses();
+  }
+}
+
+class AsyncStatePage extends StatefulWidget {
+  const AsyncStatePage({super.key});
+
+  @override
+  State<AsyncStatePage> createState() => _AsyncStatePageState();
+}
+
+class _AsyncStatePageState extends State<AsyncStatePage> {
+  bool shouldFail = false;
+  int reloadKey = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return ChangeNotifierProvider(
+      key: ValueKey('$shouldFail-$reloadKey'),
+      create: (_) =>
+          CourseProvider(DemoCourseRepository(shouldFail: shouldFail))
+            ..loadCourses(),
+      child: Scaffold(
+        appBar: debugBar('Async State'),
+        body: Column(
+          children: [
+            const Padding(
+              padding: EdgeInsets.all(16),
+              child: Text('$studentId - $studentName'),
+            ),
+            SwitchListTile(
+              title: const Text('Simulasi error'),
+              value: shouldFail,
+              onChanged: (value) => setState(() => shouldFail = value),
+            ),
+            ElevatedButton(
+              onPressed: () => setState(() => reloadKey++),
+              child: const Text('Muat ulang'),
+            ),
+            const SizedBox(height: 8),
+            const Expanded(child: AsyncStateView()),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class AsyncStateView extends StatelessWidget {
+  const AsyncStateView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = context.watch<CourseProvider>();
+
+    if (provider.isLoading) {
+      return const Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CircularProgressIndicator(),
+            SizedBox(height: 12),
+            Text('Memuat data...'),
+          ],
+        ),
+      );
+    }
+
+    if (provider.error != null) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Text(
+            'Terjadi kesalahan: ${provider.error}',
+            style: const TextStyle(color: Colors.red),
+            textAlign: TextAlign.center,
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      children: [
+        Text('Berhasil memuat ${provider.courses.length} course'),
+        Expanded(
+          child: ListView(
+            children: provider.courses.map((c) {
+              return ListTile(
+                dense: true,
+                title: Text(c.title),
+                subtitle: Text('${c.code} • ${c.credits} SKS • ${c.status}'),
+              );
+            }).toList(),
+          ),
+        ),
+      ],
+    );
   }
 }

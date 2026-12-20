@@ -12,6 +12,7 @@ class CourseProvider extends ChangeNotifier {
   List<Course> courses = [];
   bool isLoading = false;
   String? error;
+  bool _disposed = false;
 
   bool isFavorite(String id) => favorites.contains(id);
 
@@ -26,10 +27,10 @@ class CourseProvider extends ChangeNotifier {
       courses = await repository.getCourses();
     } catch (e) {
       error = e.toString();
+    } finally {
+      isLoading = false;
+      notifyListeners();
     }
-
-    isLoading = false;
-    notifyListeners();
   }
 
   void toggleFavorite(String id) {
@@ -39,5 +40,16 @@ class CourseProvider extends ChangeNotifier {
       favorites.add(id);
     }
     notifyListeners();
+  }
+
+  @override
+  void notifyListeners() {
+    if (!_disposed) super.notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
   }
 }
