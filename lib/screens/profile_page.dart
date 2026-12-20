@@ -7,6 +7,7 @@ import 'experiments/course_model_page.dart';
 import 'experiments/debug_challenge_page.dart';
 import 'experiments/favorite_experiment_page.dart';
 import 'experiments/provider_demo_page.dart';
+import 'experiments/state_debug_page.dart';
 import 'experiments/value_notifier_page.dart';
 import 'feedback_form_page.dart';
 
@@ -124,6 +125,16 @@ class ProfilePage extends StatelessWidget {
                 );
               },
               child: const Text('Eksperimen Async State'),
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const StateDebugPage()),
+                );
+              },
+              child: const Text('Debugging State'),
             ),
           ],
         ),
