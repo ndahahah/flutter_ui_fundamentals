@@ -15,6 +15,10 @@ class CourseService {
   Future<List<Course>> loadCourses() async {
     final data = await loadData();
     final list = data['courses'] as List<dynamic>;
-    return list.map((e) => Course.fromJson(e as Map<String, dynamic>)).toList();
+    return list
+        .map((e) => Course.fromJson(e as Map<String, dynamic>))
+        .toList();
   }
 }
+
+Future<Map<String, dynamic>> loadStudentData() => CourseService().loadData();
