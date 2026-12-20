@@ -1,17 +1,59 @@
-# flutter_ui_fundamentals
+# Course Explorer v2
 
-A new Flutter project.
+Putu Indah Susanti - 2415051079
 
-## Getting Started
+Aplikasi Flutter untuk menampilkan daftar course dengan layout responsif,
+navigasi, favorites, dan state management menggunakan Provider.
 
-This project is a starting point for a Flutter application.
+## Arah Dependency
 
-A few resources to get you started if this is your first Flutter project:
+```
+Screen / Widget  ->  Provider  ->  Repository  ->  Service (data source)
+                                                        |
+                                                  assets/data/*.json
+```
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+Aturan yang dipakai:
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+- Screen dan widget hanya berbicara dengan Provider.
+- Provider hanya memanggil Repository.
+- Repository hanya memanggil Service.
+- Service satu-satunya yang membaca sumber data (`rootBundle`, `jsonDecode`).
+- Layer bawah tidak pernah mengimpor layer di atasnya.
+
+## Tanggung Jawab Setiap Folder
+
+| Folder / File | Tanggung jawab |
+|---|---|
+| `lib/main.dart` | Titik masuk aplikasi. Merangkai Service, Repository, dan Provider, lalu menjalankan `MyApp`. |
+| `lib/constants.dart` | Nilai tetap aplikasi (nama, NIM, daftar skill). |
+| `lib/models/` | Bentuk data (`Course`) dan parsing JSON lewat `fromJson()`. Tidak mengenal UI. |
+| `lib/services/` | Membaca sumber data (JSON asset). Tidak mengenal widget, Provider, atau `BuildContext`. |
+| `lib/repositories/` | Menyediakan API data sederhana (`getCourses()`) bagi Provider dan menyembunyikan asal data. |
+| `lib/providers/` | State aplikasi: daftar course, loading, error, dan favorites. Memanggil `notifyListeners()` saat state berubah. |
+| `lib/screens/` | Halaman penuh (Home, Courses, Favorites, Profile, Detail, Form Feedback) dan `MainShell` untuk navigasi responsif. |
+| `lib/screens/experiments/` | Halaman latihan praktikum (debugging, ValueNotifier, ChangeNotifier, Provider). Bukan bagian alur utama aplikasi. |
+| `lib/widgets/` | Bagian UI yang dipakai ulang (`CourseCard`, kartu ringkasan, layout breakpoint). |
+| `lib/utils/` | Fungsi bantu kecil, misalnya jumlah kolom berdasarkan lebar layar. |
+
+## Hasil Audit
+
+| Pemeriksaan | Hasil |
+|---|---|
+| Screen atau widget memanggil `rootBundle` / `jsonDecode` | Tidak ada. Hanya ada di `services/course_service.dart`. |
+| `CourseService` mengandung widget atau UI | Tidak ada. Hanya mengimpor `dart:convert`, `flutter/services.dart`, dan model. |
+| Provider menyimpan `BuildContext` sebagai state | Tidak ada. `CourseProvider` tidak memakai `BuildContext`. |
+| Layer bawah mengimpor layer atas | Tidak ada. Model, service, repository, dan provider tidak mengimpor screens atau widgets. |
+| Halaman utama (Home, Courses, Favorites, Detail) memakai Service atau Repository langsung | Tidak ada. Semuanya hanya memakai `CourseProvider`. |
+
+Catatan temuan: tiga halaman latihan di `screens/experiments/`
+(`async_state_page`, `change_notifier_page`, `state_debug_page`) mengimpor
+repository atau service langsung karena membuat Provider sendiri untuk
+simulasi. Ini hanya untuk latihan dan tidak dipakai oleh alur utama aplikasi.
+
+## Menjalankan
+
+```
+flutter pub get
+flutter run
+```
