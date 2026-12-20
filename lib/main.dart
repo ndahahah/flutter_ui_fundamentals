@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 
 import 'course_state.dart';
 
@@ -32,7 +33,12 @@ Future<Map<String, dynamic>> loadStudentData() async {
 }
 
 void main() {
-  runApp(const MyApp());
+  runApp(
+    ChangeNotifierProvider(
+      create: (_) => CourseProvider(),
+      child: const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -1899,7 +1905,7 @@ class ChangeNotifierPage extends StatefulWidget {
 }
 
 class _ChangeNotifierPageState extends State<ChangeNotifierPage> {
-  final CourseState courseState = CourseState();
+  final CourseProvider courseState = CourseProvider();
 
   final List<String> titles = const [
     'Git & GitHub',

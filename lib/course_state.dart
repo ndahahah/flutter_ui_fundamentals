@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-class CourseState extends ChangeNotifier {
+class CourseProvider extends ChangeNotifier {
   final Set<String> favorites = {};
 
   bool isFavorite(String id) => favorites.contains(id);
