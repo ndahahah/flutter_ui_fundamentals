@@ -51,7 +51,14 @@ class MyApp extends StatelessWidget {
 }
 
 class DashboardPage extends StatefulWidget {
-  const DashboardPage({super.key});
+  final Set<String> favorites;
+  final void Function(String) onToggleFavorite;
+
+  const DashboardPage({
+    super.key,
+    required this.favorites,
+    required this.onToggleFavorite,
+  });
 
   @override
   State<DashboardPage> createState() => _DashboardPageState();
@@ -468,6 +475,13 @@ class _DashboardPageState extends State<DashboardPage> {
                     ),
                     const SizedBox(width: 12),
                     Expanded(child: buildSummaryCard('Progress', '$progress%')),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: buildSummaryCard(
+                        'Favorite',
+                        '${widget.favorites.length}',
+                      ),
+                    ),
                   ],
                 ),
 
@@ -516,6 +530,9 @@ class _DashboardPageState extends State<DashboardPage> {
                           course: course,
                           statusText: statusText,
                           statusColor: statusColor,
+                          isFavorite: widget.favorites.contains(course['code']),
+                          onFavoriteChanged: () =>
+                              widget.onToggleFavorite(course['code'] as String),
                         );
                       },
                     );
@@ -685,28 +702,23 @@ Widget buildSummaryCard(String label, String value) {
   );
 }
 
-class CourseCard extends StatefulWidget {
+class CourseCard extends StatelessWidget {
   final Map<String, dynamic> course;
   final String statusText;
   final Color statusColor;
+  final bool isFavorite;
+  final VoidCallback onFavoriteChanged;
 
   const CourseCard({
     super.key,
     required this.course,
     required this.statusText,
     required this.statusColor,
+    required this.isFavorite,
+    required this.onFavoriteChanged,
   });
 
-  @override
-  State<CourseCard> createState() => _CourseCardState();
-}
-
-class _CourseCardState extends State<CourseCard> {
-  bool isFavorite = false;
-
-  void showCourseInfo() {
-    final course = widget.course;
-
+  void showCourseInfo(BuildContext context) {
     showModalBottomSheet(
       context: context,
       builder: (_) => Padding(
@@ -722,7 +734,7 @@ class _CourseCardState extends State<CourseCard> {
             const SizedBox(height: 8),
             Text('Kode: ${course['code']}'),
             Text('SKS: ${course['credits']}'),
-            Text('Status: ${widget.statusText}'),
+            Text('Status: $statusText'),
             const Divider(height: 24),
             const Text('Nama: $studentName'),
             const Text('NIM: $studentId'),
@@ -734,7 +746,6 @@ class _CourseCardState extends State<CourseCard> {
 
   @override
   Widget build(BuildContext context) {
-    final course = widget.course;
     final category = course['category'] ?? 'Umum';
 
     return Material(
@@ -751,8 +762,8 @@ class _CourseCardState extends State<CourseCard> {
             MaterialPageRoute(builder: (_) => CourseDetailPage(course: course)),
           );
 
-          if (result == true && mounted) {
-            setState(() => isFavorite = true);
+          if (result == true && context.mounted) {
+            if (!isFavorite) onFavoriteChanged();
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(
@@ -763,7 +774,7 @@ class _CourseCardState extends State<CourseCard> {
             );
           }
         },
-        onLongPress: showCourseInfo,
+        onLongPress: () => showCourseInfo(context),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 12, 4, 12),
           child: Row(
@@ -781,16 +792,16 @@ class _CourseCardState extends State<CourseCard> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      '${widget.statusText} • ${course['code']} • '
+                      '$statusText • ${course['code']} • '
                       '${course['credits']} SKS • $category',
-                      style: TextStyle(color: widget.statusColor, fontSize: 12),
+                      style: TextStyle(color: statusColor, fontSize: 12),
                     ),
                   ],
                 ),
               ),
               IconButton(
                 tooltip: 'Favorite',
-                onPressed: () => setState(() => isFavorite = !isFavorite),
+                onPressed: onFavoriteChanged,
                 icon: Icon(
                   isFavorite ? Icons.favorite : Icons.favorite_border,
                   color: isFavorite ? Colors.red : Colors.grey,
@@ -903,10 +914,21 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   int selectedIndex = 0;
 
-  final List<Widget> pages = const [
-    DashboardPage(),
-    CoursesPage(),
-    ProfilePage(),
+  // satu sumber data favorites untuk seluruh aplikasi
+  final Set<String> favorites = {};
+
+  void toggleFavorite(String code) {
+    setState(() {
+      if (!favorites.remove(code)) {
+        favorites.add(code);
+      }
+    });
+  }
+
+  List<Widget> get pages => [
+    DashboardPage(favorites: favorites, onToggleFavorite: toggleFavorite),
+    CoursesPage(favorites: favorites, onToggleFavorite: toggleFavorite),
+    const ProfilePage(),
   ];
 
   Widget buildNavigationBar() {
@@ -972,7 +994,14 @@ class _MainShellState extends State<MainShell> {
 }
 
 class CoursesPage extends StatefulWidget {
-  const CoursesPage({super.key});
+  final Set<String> favorites;
+  final void Function(String) onToggleFavorite;
+
+  const CoursesPage({
+    super.key,
+    required this.favorites,
+    required this.onToggleFavorite,
+  });
 
   @override
   State<CoursesPage> createState() => _CoursesPageState();
@@ -1033,6 +1062,13 @@ class _CoursesPageState extends State<CoursesPage> {
               ),
               const StateInfoCard(),
               Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text('Favorite: ${widget.favorites.length}'),
+                ),
+              ),
+              Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                 child: TextField(
                   onChanged: (value) => setState(() => query = value),
@@ -1082,6 +1118,11 @@ class _CoursesPageState extends State<CoursesPage> {
                                 course: course,
                                 statusText: statusText,
                                 statusColor: statusColor,
+                                isFavorite: widget.favorites.contains(
+                                  course['code'],
+                                ),
+                                onFavoriteChanged: () => widget
+                                    .onToggleFavorite(course['code'] as String),
                               );
                             },
                           );
@@ -1642,7 +1683,7 @@ class _FavoriteExperimentPageState extends State<FavoriteExperimentPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: debugBar('Favorites'),
+      appBar: debugBar('Eksperimen Favorites'),
       body: Column(
         children: [
           const Padding(
