@@ -1,11 +1,36 @@
 import 'package:flutter/foundation.dart';
 
+import 'models/course.dart';
+import 'repositories/course_repository.dart';
+
 class CourseProvider extends ChangeNotifier {
+  final CourseRepository repository;
+
+  CourseProvider(this.repository);
+
   final Set<String> favorites = {};
+  List<Course> courses = [];
+  bool isLoading = false;
+  String? error;
 
   bool isFavorite(String id) => favorites.contains(id);
 
   int get favoriteCount => favorites.length;
+
+  Future<void> loadCourses() async {
+    isLoading = true;
+    error = null;
+    notifyListeners();
+
+    try {
+      courses = await repository.getCourses();
+    } catch (e) {
+      error = e.toString();
+    }
+
+    isLoading = false;
+    notifyListeners();
+  }
 
   void toggleFavorite(String id) {
     if (favorites.contains(id)) {
