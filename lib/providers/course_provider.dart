@@ -12,6 +12,8 @@ class CourseProvider extends ChangeNotifier {
   List<Course> courses = [];
   bool isLoading = false;
   String? error;
+  bool isSaving = false;
+  String? saveError;
   bool _disposed = false;
 
   bool isFavorite(String id) => favorites.contains(id);
@@ -29,6 +31,26 @@ class CourseProvider extends ChangeNotifier {
       error = e.toString().replaceFirst('Exception: ', '');
     } finally {
       isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<bool> createCourse(Course course) async {
+    if (isSaving) return false;
+
+    isSaving = true;
+    saveError = null;
+    notifyListeners();
+
+    try {
+      await repository.createCourse(course);
+      await loadCourses();
+      return true;
+    } catch (e) {
+      saveError = e.toString().replaceFirst('Exception: ', '');
+      return false;
+    } finally {
+      isSaving = false;
       notifyListeners();
     }
   }

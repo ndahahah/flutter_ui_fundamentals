@@ -7,6 +7,7 @@ import '../utils/responsive.dart';
 import '../widgets/course_card.dart';
 import '../widgets/error_view.dart';
 import '../widgets/state_info_card.dart';
+import 'course_form_page.dart';
 
 class CoursesPage extends StatefulWidget {
   const CoursesPage({super.key});
@@ -61,6 +62,16 @@ class _CoursesPageState extends State<CoursesPage> {
     }
 
     return Scaffold(
+      floatingActionButton: FloatingActionButton(
+        tooltip: 'Tambah course',
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const CourseFormPage()),
+          );
+        },
+        child: const Icon(Icons.add),
+      ),
       appBar: AppBar(
         title: const Text(
           'Course Explorer v2',

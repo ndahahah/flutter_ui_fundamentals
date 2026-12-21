@@ -1,4 +1,3 @@
-// Putu Indah Susanti - 2415051079
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -21,5 +20,31 @@ class CourseApiService {
 
     final List data = jsonDecode(response.body) as List;
     return data.map((e) => Course.fromJson(e as Map<String, dynamic>)).toList();
+  }
+
+  Future<Course> createCourse(Course course) async {
+    final response = await http
+        .post(
+          Uri.parse('$baseUrl/courses'),
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode(course.toJson()),
+        )
+        .timeout(const Duration(seconds: 10));
+
+    if (response.statusCode == 200 || response.statusCode == 201) {
+      return Course.fromJson(jsonDecode(response.body) as Map<String, dynamic>);
+    }
+
+    throw Exception(_errorMessage(response, 'Gagal membuat course'));
+  }
+
+  String _errorMessage(http.Response response, String fallback) {
+    try {
+      final body = jsonDecode(response.body);
+      if (body is Map && body['error'] is String) {
+        return body['error'] as String;
+      }
+    } catch (_) {}
+    return '$fallback (HTTP ${response.statusCode})';
   }
 }
