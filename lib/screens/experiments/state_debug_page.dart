@@ -5,7 +5,7 @@ import '../../constants.dart';
 import '../../models/course.dart';
 import '../../providers/course_provider.dart';
 import '../../repositories/course_repository.dart';
-import '../../services/course_service.dart';
+import '../../services/course_api_service.dart';
 import '../../widgets/debug_bar.dart';
 import 'async_state_page.dart';
 
@@ -21,10 +21,12 @@ class DebugCounter extends ChangeNotifier {
   }
 }
 
-class FailingCourseService extends CourseService {
+class FailingCourseApiService extends CourseApiService {
+  FailingCourseApiService() : super(apiBaseUrl);
+
   @override
-  Future<List<Course>> loadCourses() async {
-    throw Exception('CourseService gagal membaca data');
+  Future<List<Course>> getCourses() async {
+    throw Exception('CourseApiService gagal mengambil data');
   }
 }
 
@@ -206,7 +208,11 @@ class _ServiceErrorPageState extends State<ServiceErrorPage> {
     return ChangeNotifierProvider(
       key: ValueKey('$shouldFail-$reloadKey'),
       create: (_) => CourseProvider(
-        CourseRepository(shouldFail ? FailingCourseService() : CourseService()),
+        CourseRepository(
+          shouldFail
+              ? FailingCourseApiService()
+              : CourseApiService(apiBaseUrl),
+        ),
       )..loadCourses(),
       child: Scaffold(
         appBar: debugBar('Error pada Service'),

@@ -1,17 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'constants.dart';
 import 'providers/course_provider.dart';
 import 'repositories/course_repository.dart';
 import 'screens/main_shell.dart';
-import 'services/course_service.dart';
+import 'services/course_api_service.dart';
 
 void main() {
   runApp(
     ChangeNotifierProvider(
       lazy: false,
       create: (_) =>
-          CourseProvider(CourseRepository(CourseService()))..loadCourses(),
+          CourseProvider(CourseRepository(CourseApiService(apiBaseUrl)))
+            ..loadCourses(),
       child: const MyApp(),
     ),
   );

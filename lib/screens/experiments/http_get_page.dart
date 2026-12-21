@@ -1,24 +1,11 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 
 import '../../constants.dart';
 import '../../models/course.dart';
+import '../../services/course_api_service.dart';
 import '../../widgets/debug_bar.dart';
 
-const String apiUrl = 'https://course-api-pearl.vercel.app/courses';
-const String wrongApiUrl = 'https://course-api-pearl.vercel.app/coursez';
-
-Future<List<dynamic>> fetchCourses({String url = apiUrl}) async {
-  final response = await http.get(Uri.parse(url));
-
-  if (response.statusCode == 200) {
-    return jsonDecode(response.body) as List<dynamic>;
-  }
-
-  throw Exception('HTTP ${response.statusCode}');
-}
+const String wrongBaseUrl = 'https://course-api-pearl.vercel.app/salah';
 
 class HttpGetPage extends StatefulWidget {
   const HttpGetPage({super.key});
@@ -31,7 +18,7 @@ class _HttpGetPageState extends State<HttpGetPage> {
   bool useWrongUrl = false;
   late Future<List<Course>> future;
 
-  String get currentUrl => useWrongUrl ? wrongApiUrl : apiUrl;
+  String get currentBaseUrl => useWrongUrl ? wrongBaseUrl : apiBaseUrl;
 
   @override
   void initState() {
@@ -40,10 +27,7 @@ class _HttpGetPageState extends State<HttpGetPage> {
   }
 
   Future<List<Course>> load() async {
-    final data = await fetchCourses(url: currentUrl);
-    final courses = data
-        .map((item) => Course.fromJson(item as Map<String, dynamic>))
-        .toList();
+    final courses = await CourseApiService(currentBaseUrl).getCourses();
     debugPrint('Jumlah course dari API: ${courses.length}');
     return courses;
   }
@@ -65,7 +49,10 @@ class _HttpGetPageState extends State<HttpGetPage> {
           children: [
             const Text('$studentId - $studentName'),
             const SizedBox(height: 12),
-            Text('URL: $currentUrl', style: const TextStyle(fontSize: 12)),
+            Text(
+              'URL: $currentBaseUrl/courses',
+              style: const TextStyle(fontSize: 12),
+            ),
             SwitchListTile(
               title: const Text('Gunakan endpoint salah'),
               value: useWrongUrl,

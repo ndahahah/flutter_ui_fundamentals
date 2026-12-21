@@ -1,11 +1,12 @@
 import '../models/course.dart';
-import '../services/course_service.dart';
+import '../constants.dart';
+import '../services/course_api_service.dart';
 import 'course_repository.dart';
 
 class DemoCourseRepository extends CourseRepository {
   final bool shouldFail;
 
-  DemoCourseRepository({required this.shouldFail}) : super(CourseService());
+  DemoCourseRepository({required this.shouldFail}) : super(CourseApiService(apiBaseUrl));
 
   @override
   Future<List<Course>> getCourses() async {

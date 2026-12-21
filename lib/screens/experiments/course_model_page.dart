@@ -53,7 +53,7 @@ class _CourseModelPageState extends State<CourseModelPage> {
             Text('Kategori: ${course.category}'),
             const SizedBox(height: 20),
             const Text(
-              'Alur: Provider -> CourseRepository -> CourseService',
+              'Alur: Provider -> CourseRepository -> CourseApiService',
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
             Text('Total course dimuat: ${courses.length}'),
