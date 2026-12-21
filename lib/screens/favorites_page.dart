@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../constants.dart';
 import '../providers/course_provider.dart';
+import '../widgets/error_view.dart';
 
 class FavoritesPage extends StatelessWidget {
   const FavoritesPage({super.key});
@@ -18,7 +19,10 @@ class FavoritesPage extends StatelessWidget {
     if (provider.isLoading) {
       body = const Center(child: CircularProgressIndicator());
     } else if (provider.error != null) {
-      body = Center(child: Text('Gagal memuat data: ${provider.error}'));
+      body = ErrorView(
+        message: provider.error!,
+        onRetry: provider.loadCourses,
+      );
     } else if (favoriteCourses.isEmpty) {
       body = const Center(child: Text('Belum ada course favorite'));
     } else {

@@ -6,6 +6,7 @@ import '../providers/course_provider.dart';
 import '../utils/responsive.dart';
 import '../widgets/breakpoint_layouts.dart';
 import '../widgets/course_card.dart';
+import '../widgets/error_view.dart';
 import '../widgets/summary_card.dart';
 import 'detail_page.dart';
 
@@ -37,31 +38,14 @@ class HomePage extends StatelessWidget {
           }
 
           if (provider.error != null) {
-            return Center(
-              child: Container(
-                width: double.infinity,
-                margin: const EdgeInsets.all(20),
-                padding: const EdgeInsets.all(16),
-                color: Colors.purple.shade50,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'Gagal memuat data: ${provider.error}',
-                      style: const TextStyle(
-                        color: Colors.black87,
-                        fontSize: 13,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    ElevatedButton(
-                      onPressed: () => provider.loadCourses(),
-                      child: const Text('Coba lagi'),
-                    ),
-                  ],
-                ),
-              ),
+            return ErrorView(
+              message: provider.error!,
+              onRetry: provider.loadCourses,
             );
+          }
+
+          if (provider.courses.isEmpty) {
+            return const Center(child: Text('Data course belum tersedia'));
           }
 
           final courses = provider.courses;

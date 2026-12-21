@@ -5,6 +5,7 @@ import '../constants.dart';
 import '../providers/course_provider.dart';
 import '../utils/responsive.dart';
 import '../widgets/course_card.dart';
+import '../widgets/error_view.dart';
 import '../widgets/state_info_card.dart';
 
 class CoursesPage extends StatefulWidget {
@@ -25,19 +26,12 @@ class _CoursesPageState extends State<CoursesPage> {
     if (provider.isLoading) {
       content = const Center(child: CircularProgressIndicator());
     } else if (provider.error != null) {
-      content = Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text('Gagal memuat data: ${provider.error}'),
-            const SizedBox(height: 12),
-            ElevatedButton(
-              onPressed: () => provider.loadCourses(),
-              child: const Text('Coba lagi'),
-            ),
-          ],
-        ),
+      content = ErrorView(
+        message: provider.error!,
+        onRetry: provider.loadCourses,
       );
+    } else if (provider.courses.isEmpty) {
+      content = const Center(child: Text('Data course belum tersedia'));
     } else {
       final q = query.toLowerCase();
       final courses = provider.courses.where((c) {
