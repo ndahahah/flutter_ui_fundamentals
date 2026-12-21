@@ -8,12 +8,12 @@ import 'screens/main_shell.dart';
 import 'services/course_api_service.dart';
 
 void main() {
+  final repository = CourseRepository(CourseApiService(apiBaseUrl));
+
   runApp(
     ChangeNotifierProvider(
       lazy: false,
-      create: (_) =>
-          CourseProvider(CourseRepository(CourseApiService(apiBaseUrl)))
-            ..loadCourses(),
+      create: (_) => CourseProvider(repository)..loadCourses(),
       child: const MyApp(),
     ),
   );
