@@ -1,15 +1,17 @@
 class Course {
+  final int? id;
   final String code;
   final String title;
   final int credits;
   final String status;
   final String category;
 
-  Course({
+  const Course({
+    this.id,
     required this.code,
     required this.title,
     required this.credits,
-    required this.status,
+    this.status = 'planned',
     this.category = 'Umum',
   });
 
@@ -21,11 +23,19 @@ class Course {
 
   factory Course.fromJson(Map<String, dynamic> json) {
     return Course(
+      id: (json['id'] as num?)?.toInt(),
       code: json['code'] as String,
       title: json['title'] as String,
       credits: (json['credits'] as num).toInt(),
-      status: json['status'] as String,
-      category: json['category'] as String? ?? 'Umum',
+      status: (json['status'] as String?) ?? 'planned',
+      category: (json['category'] as String?) ?? 'Umum',
     );
   }
+
+  Map<String, dynamic> toJson() => {
+    'code': code,
+    'title': title,
+    'credits': credits,
+    'status': status,
+  };
 }

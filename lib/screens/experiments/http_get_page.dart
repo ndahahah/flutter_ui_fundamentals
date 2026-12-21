@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
 import '../../constants.dart';
+import '../../models/course.dart';
 import '../../widgets/debug_bar.dart';
 
 const String apiUrl = 'https://course-api-pearl.vercel.app/courses';
@@ -28,7 +29,7 @@ class HttpGetPage extends StatefulWidget {
 
 class _HttpGetPageState extends State<HttpGetPage> {
   bool useWrongUrl = false;
-  late Future<List<dynamic>> future;
+  late Future<List<Course>> future;
 
   String get currentUrl => useWrongUrl ? wrongApiUrl : apiUrl;
 
@@ -38,10 +39,13 @@ class _HttpGetPageState extends State<HttpGetPage> {
     future = load();
   }
 
-  Future<List<dynamic>> load() async {
+  Future<List<Course>> load() async {
     final data = await fetchCourses(url: currentUrl);
-    debugPrint('Jumlah course dari API: ${data.length}');
-    return data;
+    final courses = data
+        .map((item) => Course.fromJson(item as Map<String, dynamic>))
+        .toList();
+    debugPrint('Jumlah course dari API: ${courses.length}');
+    return courses;
   }
 
   void reload() {
@@ -73,7 +77,7 @@ class _HttpGetPageState extends State<HttpGetPage> {
             ElevatedButton(onPressed: reload, child: const Text('Muat ulang')),
             const SizedBox(height: 12),
             Expanded(
-              child: FutureBuilder<List<dynamic>>(
+              child: FutureBuilder<List<Course>>(
                 future: future,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
@@ -87,27 +91,31 @@ class _HttpGetPageState extends State<HttpGetPage> {
                     );
                   }
 
-                  final data = snapshot.data!;
+                  final courses = snapshot.data!;
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Jumlah item: ${data.length}',
+                        'Jumlah item: ${courses.length}',
                         style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'toJson (course pertama): ${courses.first.toJson()}',
+                        style: const TextStyle(fontSize: 11),
+                      ),
                       const SizedBox(height: 8),
                       Expanded(
                         child: ListView(
-                          children: data.map((item) {
+                          children: courses.map((course) {
                             return ListTile(
                               dense: true,
-                              title: Text('${item['title']}'),
+                              title: Text(course.title),
                               subtitle: Text(
-                                '${item['code']} • ${item['credits']} SKS • '
-                                '${item['status']}',
+                                '${course.code} • ${course.status}',
                               ),
                             );
                           }).toList(),
