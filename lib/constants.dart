@@ -11,4 +11,4 @@ const List<String> skills = [
   'Programming',
 ];
 
-const String apiBaseUrl = 'https://course-api-pearl.vercel.app/salah';
+const String apiBaseUrl = 'https://course-api-pearl.vercel.app';

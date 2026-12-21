@@ -1,3 +1,4 @@
+// Putu Indah Susanti - 2415051079
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -19,8 +20,6 @@ class CourseApiService {
     }
 
     final List data = jsonDecode(response.body) as List;
-    return data
-        .map((e) => Course.fromJson(e as Map<String, dynamic>))
-        .toList();
+    return data.map((e) => Course.fromJson(e as Map<String, dynamic>)).toList();
   }
 }
