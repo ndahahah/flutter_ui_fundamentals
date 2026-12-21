@@ -57,3 +57,14 @@ simulasi. Ini hanya untuk latihan dan tidak dipakai oleh alur utama aplikasi.
 flutter pub get
 flutter run
 ```
+## Endpoint REST
+
+| Item | Isi |
+|---|---|
+| Base URL | https://course-api-pearl.vercel.app |
+| Endpoint | GET /courses |
+| Status code | 200 OK |
+| Resource | courses |
+
+Field JSON: `id`, `code`, `title`, `credits`, `status`
+(status: planned, active, done)
