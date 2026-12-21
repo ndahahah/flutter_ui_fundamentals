@@ -56,6 +56,16 @@ class CourseApiService {
     }
   }
 
+  Future<void> deleteCourse(int id) async {
+    final response = await http
+        .delete(Uri.parse('$baseUrl/courses/$id'))
+        .timeout(const Duration(seconds: 10));
+
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw Exception(_errorMessage(response, 'Gagal menghapus course'));
+    }
+  }
+
   String _errorMessage(http.Response response, String fallback) {
     try {
       final body = jsonDecode(response.body);

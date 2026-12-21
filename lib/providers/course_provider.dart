@@ -63,6 +63,19 @@ class CourseProvider extends ChangeNotifier {
     return _runSave(() => repository.updateCourse(id, course));
   }
 
+  Future<bool> deleteCourse(Course course) {
+    final id = course.id;
+    if (id == null) {
+      saveError = 'Course ini tidak memiliki id';
+      return Future.value(false);
+    }
+
+    return _runSave(() async {
+      await repository.deleteCourse(id);
+      favorites.remove(course.code);
+    });
+  }
+
   void toggleFavorite(String id) {
     if (favorites.contains(id)) {
       favorites.remove(id);

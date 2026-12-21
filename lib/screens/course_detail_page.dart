@@ -12,6 +12,46 @@ class CourseDetailPage extends StatelessWidget {
   const CourseDetailPage({super.key, required Course course})
     : initialCourse = course;
 
+  Future<void> confirmDelete(BuildContext context, Course course) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Hapus course?'),
+        content: Text('Course "${course.title}" akan dihapus permanen.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Batal'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Hapus'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true) return;
+    if (!context.mounted) return;
+
+    final provider = context.read<CourseProvider>();
+    final success = await provider.deleteCourse(course);
+
+    if (!context.mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          success
+              ? 'Course "${course.title}" berhasil dihapus'
+              : 'Gagal menghapus: ${provider.saveError}',
+        ),
+      ),
+    );
+
+    if (success) Navigator.pop(context);
+  }
+
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<CourseProvider>();
@@ -91,6 +131,14 @@ class CourseDetailPage extends StatelessWidget {
                   },
                   icon: const Icon(Icons.edit),
                   label: const Text('Edit'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: provider.isSaving
+                      ? null
+                      : () => confirmDelete(context, course),
+                  style: OutlinedButton.styleFrom(foregroundColor: Colors.red),
+                  icon: const Icon(Icons.delete),
+                  label: const Text('Delete'),
                 ),
                 OutlinedButton(
                   onPressed: () => Navigator.pop(context),
