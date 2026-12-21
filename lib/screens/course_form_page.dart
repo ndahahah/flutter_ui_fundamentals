@@ -6,7 +6,9 @@ import '../models/course.dart';
 import '../providers/course_provider.dart';
 
 class CourseFormPage extends StatefulWidget {
-  const CourseFormPage({super.key});
+  final Course? course;
+
+  const CourseFormPage({super.key, this.course});
 
   @override
   State<CourseFormPage> createState() => _CourseFormPageState();
@@ -18,6 +20,20 @@ class _CourseFormPageState extends State<CourseFormPage> {
   final titleController = TextEditingController();
   final creditsController = TextEditingController();
   String status = 'planned';
+
+  bool get isEdit => widget.course != null;
+
+  @override
+  void initState() {
+    super.initState();
+    final course = widget.course;
+    if (course != null) {
+      codeController.text = course.code;
+      titleController.text = course.title;
+      creditsController.text = course.credits.toString();
+      status = course.status;
+    }
+  }
 
   @override
   void dispose() {
@@ -38,7 +54,17 @@ class _CourseFormPageState extends State<CourseFormPage> {
       status: status,
     );
 
-    final success = await provider.createCourse(course);
+    final id = widget.course?.id;
+    if (isEdit && id == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Course ini tidak memiliki id')),
+      );
+      return;
+    }
+
+    final success = isEdit
+        ? await provider.updateCourse(id!, course)
+        : await provider.createCourse(course);
 
     if (!mounted) return;
 
@@ -46,7 +72,9 @@ class _CourseFormPageState extends State<CourseFormPage> {
       SnackBar(
         content: Text(
           success
-              ? 'Course berhasil dibuat'
+              ? (isEdit
+                    ? 'Course berhasil diperbarui'
+                    : 'Course berhasil dibuat')
               : 'Gagal menyimpan: ${provider.saveError}',
         ),
       ),
@@ -61,7 +89,7 @@ class _CourseFormPageState extends State<CourseFormPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Tambah Course'),
+        title: Text(isEdit ? 'Edit Course' : 'Tambah Course'),
         backgroundColor: Colors.blue,
         foregroundColor: Colors.white,
       ),
@@ -76,9 +104,12 @@ class _CourseFormPageState extends State<CourseFormPage> {
               const SizedBox(height: 16),
               TextFormField(
                 controller: codeController,
-                decoration: const InputDecoration(
+                readOnly: isEdit,
+                decoration: InputDecoration(
                   labelText: 'Kode',
-                  border: OutlineInputBorder(),
+                  helperText: isEdit ? 'Kode tidak dapat diubah' : null,
+                  filled: isEdit,
+                  border: const OutlineInputBorder(),
                 ),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {

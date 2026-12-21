@@ -4,14 +4,21 @@ import 'package:provider/provider.dart';
 import '../constants.dart';
 import '../models/course.dart';
 import '../providers/course_provider.dart';
+import 'course_form_page.dart';
 
 class CourseDetailPage extends StatelessWidget {
-  final Course course;
+  final Course initialCourse;
 
-  const CourseDetailPage({super.key, required this.course});
+  const CourseDetailPage({super.key, required Course course})
+    : initialCourse = course;
 
   @override
   Widget build(BuildContext context) {
+    final provider = context.watch<CourseProvider>();
+    final course = provider.courses.firstWhere(
+      (c) => c.code == initialCourse.code,
+      orElse: () => initialCourse,
+    );
     final code = course.code;
 
     return Scaffold(
@@ -43,7 +50,9 @@ class CourseDetailPage extends StatelessWidget {
             Text('Nama: $studentName'),
             Text('NIM: $studentId'),
             const SizedBox(height: 24),
-            Row(
+            Wrap(
+              spacing: 12,
+              runSpacing: 8,
               children: [
                 Consumer<CourseProvider>(
                   builder: (context, provider, child) {
@@ -71,7 +80,18 @@ class CourseDetailPage extends StatelessWidget {
                     );
                   },
                 ),
-                const SizedBox(width: 12),
+                OutlinedButton.icon(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => CourseFormPage(course: course),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.edit),
+                  label: const Text('Edit'),
+                ),
                 OutlinedButton(
                   onPressed: () => Navigator.pop(context),
                   child: const Text('Kembali'),

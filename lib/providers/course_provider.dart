@@ -35,7 +35,7 @@ class CourseProvider extends ChangeNotifier {
     }
   }
 
-  Future<bool> createCourse(Course course) async {
+  Future<bool> _runSave(Future<void> Function() action) async {
     if (isSaving) return false;
 
     isSaving = true;
@@ -43,7 +43,7 @@ class CourseProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      await repository.createCourse(course);
+      await action();
       await loadCourses();
       return true;
     } catch (e) {
@@ -53,6 +53,14 @@ class CourseProvider extends ChangeNotifier {
       isSaving = false;
       notifyListeners();
     }
+  }
+
+  Future<bool> createCourse(Course course) {
+    return _runSave(() => repository.createCourse(course));
+  }
+
+  Future<bool> updateCourse(int id, Course course) {
+    return _runSave(() => repository.updateCourse(id, course));
   }
 
   void toggleFavorite(String id) {
