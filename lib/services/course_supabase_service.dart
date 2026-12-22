@@ -48,7 +48,21 @@ class CourseSupabaseService implements CourseDataSource {
   }
 
   @override
-  Future<void> deleteCourse(int id) => throw UnimplementedError();
+  Future<void> deleteCourse(int id) async {
+    try {
+      final rows = await supabase
+          .from('courses')
+          .delete()
+          .eq('id', id)
+          .select();
+
+      if (rows.isEmpty) {
+        throw Exception('Course tidak ditemukan atau tidak boleh dihapus');
+      }
+    } on PostgrestException catch (e) {
+      throw Exception(_errorMessage(e, 'Gagal menghapus course'));
+    }
+  }
 
   String _errorMessage(PostgrestException e, String fallback) {
     if (e.code == '23505') return 'Kode course sudah dipakai';
