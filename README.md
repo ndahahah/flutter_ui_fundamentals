@@ -68,3 +68,11 @@ flutter run
 
 Field JSON: `id`, `code`, `title`, `credits`, `status`
 (status: planned, active, done)
+
+## Database (Supabase)
+
+Tabel `courses`: id, code, title, credits, status, created_at.
+Skema lengkap ada di `docs/supabase_schema.sql`.
+
+Catatan keamanan: policy RLS bersifat permisif dan hanya untuk
+laboratorium. Bukan pola produksi.
