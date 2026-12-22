@@ -1,5 +1,3 @@
-// Putu Indah Susanti 24150510
-
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/course.dart';
@@ -17,9 +15,22 @@ class CourseSupabaseService implements CourseDataSource {
         .toList();
   }
 
-  // Sementara, agar kelas tetap dapat dikompilasi.
   @override
-  Future<Course> createCourse(Course course) => throw UnimplementedError();
+  Future<Course> createCourse(Course course) async {
+    try {
+      final row = await supabase
+          .from('courses')
+          .insert(course.toJson())
+          .select()
+          .single();
+
+      return Course.fromJson(row);
+    } on PostgrestException catch (e) {
+      throw Exception(_errorMessage(e, 'Gagal membuat course'));
+    }
+  }
+
+  // Sementara, agar kelas tetap dapat dikompilasi.
 
   @override
   Future<void> updateCourse(int id, Course course) =>
@@ -27,4 +38,10 @@ class CourseSupabaseService implements CourseDataSource {
 
   @override
   Future<void> deleteCourse(int id) => throw UnimplementedError();
+
+  String _errorMessage(PostgrestException e, String fallback) {
+    if (e.code == '23505') return 'Kode course sudah dipakai';
+    if (e.code == '23514') return 'Data tidak memenuhi aturan tabel';
+    return e.message.isEmpty ? fallback : e.message;
+  }
 }
