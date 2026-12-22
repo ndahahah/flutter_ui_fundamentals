@@ -30,11 +30,22 @@ class CourseSupabaseService implements CourseDataSource {
     }
   }
 
-  // Sementara, agar kelas tetap dapat dikompilasi.
-
   @override
-  Future<void> updateCourse(int id, Course course) =>
-      throw UnimplementedError();
+  Future<void> updateCourse(int id, Course course) async {
+    try {
+      final rows = await supabase
+          .from('courses')
+          .update(course.toJson())
+          .eq('id', id)
+          .select();
+
+      if (rows.isEmpty) {
+        throw Exception('Course tidak ditemukan atau tidak boleh diubah');
+      }
+    } on PostgrestException catch (e) {
+      throw Exception(_errorMessage(e, 'Gagal memperbarui course'));
+    }
+  }
 
   @override
   Future<void> deleteCourse(int id) => throw UnimplementedError();
