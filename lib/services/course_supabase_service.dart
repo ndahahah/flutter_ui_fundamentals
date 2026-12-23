@@ -8,11 +8,15 @@ class CourseSupabaseService implements CourseDataSource {
 
   @override
   Future<List<Course>> getCourses() async {
-    final data = await supabase.from('courses').select().order('id');
+    try {
+      final data = await supabase.from('courses').select().order('id');
 
-    return (data as List)
-        .map((e) => Course.fromJson(e as Map<String, dynamic>))
-        .toList();
+      return (data as List)
+          .map((e) => Course.fromJson(e as Map<String, dynamic>))
+          .toList();
+    } on PostgrestException catch (e) {
+      throw Exception(_errorMessage(e, 'Gagal mengambil course'));
+    }
   }
 
   @override

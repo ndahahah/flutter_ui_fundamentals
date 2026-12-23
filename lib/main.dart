@@ -6,6 +6,7 @@ import 'config/supabase_config.dart';
 import 'providers/course_provider.dart';
 import 'repositories/course_repository.dart';
 import 'screens/main_shell.dart';
+import 'services/course_data_source.dart';
 import 'services/course_supabase_service.dart';
 
 Future<void> main() async {
@@ -13,7 +14,8 @@ Future<void> main() async {
 
   await Supabase.initialize(url: supabaseUrl, publishableKey: supabaseAnonKey);
 
-  final repository = CourseRepository(CourseSupabaseService());
+  final CourseDataSource dataSource = CourseSupabaseService();
+  final repository = CourseRepository(dataSource);
 
   runApp(
     ChangeNotifierProvider(

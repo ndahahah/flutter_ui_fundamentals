@@ -76,3 +76,13 @@ Skema lengkap ada di `docs/supabase_schema.sql`.
 
 Catatan keamanan: policy RLS bersifat permisif dan hanya untuk
 laboratorium. Bukan pola produksi.
+
+## Course Data Manager (Pertemuan 7)
+
+Pengembangan Course Explorer v2: data dari Supabase (PostgreSQL) dengan
+operasi CRUD lengkap (SELECT, INSERT, UPDATE, DELETE).
+
+Alur: Screen -> CourseProvider -> CourseRepository -> CourseDataSource
+(CourseSupabaseService atau CourseApiService).
+
+Data source aktif dipilih satu baris di `lib/main.dart`.

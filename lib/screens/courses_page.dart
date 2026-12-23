@@ -74,7 +74,7 @@ class _CoursesPageState extends State<CoursesPage> {
       ),
       appBar: AppBar(
         title: const Text(
-          'Course Explorer v2',
+          'Course Data Manager',
           style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
         backgroundColor: Colors.blue,
