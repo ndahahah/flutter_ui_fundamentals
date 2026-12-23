@@ -109,3 +109,18 @@ halaman uji `lib/screens/experiments/error_security_lab_page.dart`
 - Data sensitif/credential tidak ditampilkan pada UI maupun log error.
 - RLS/policy di Supabase dipahami sebagai lapisan keamanan backend.
 - Validasi UI (`CourseFormPage`) tidak menggantikan validasi dan authorization backend.
+
+## Pertemuan 7: Informasi Tambahan
+
+Putu Indah Susanti - 2415051079 - PTI 5C
+
+Catatan: bagian "Arah Dependency", "Tanggung Jawab Setiap Folder", dan
+"Hasil Audit" di atas menggambarkan struktur Pertemuan 6. Sejak Pertemuan 7,
+`assets/data` dan `course_service.dart` tidak lagi menjadi sumber data.
+
+Struktur sekarang:
+Screen -> CourseProvider -> CourseRepository -> CourseDataSource
+(CourseSupabaseService aktif, atau CourseApiService untuk REST)
+
+Konfigurasi Supabase ada di `lib/config/supabase_config.dart`
+(hanya publishable/anon key).
