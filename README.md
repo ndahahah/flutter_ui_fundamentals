@@ -86,3 +86,26 @@ Alur: Screen -> CourseProvider -> CourseRepository -> CourseDataSource
 (CourseSupabaseService atau CourseApiService).
 
 Data source aktif dipilih satu baris di `lib/main.dart`.
+
+## Tahap 17: Debugging, Network Failure, dan Security Check
+
+Error handling dipusatkan di `lib/utils/error_handler.dart` dan diterapkan
+pada `CourseApiService`, `CourseSupabaseService`, `HttpGetPage`, serta
+halaman uji `lib/screens/experiments/error_security_lab_page.dart`
+(dapat dibuka dari menu Profile > **Uji Error Handling (Tahap 17)**).
+
+| Kasus | Penanganan |
+|---|---|
+| A - HTTP 404 | Pesan informatif `Endpoint tidak ditemukan (HTTP 404)...` + tombol `Retry` lewat `ErrorView`. |
+| B - Tidak Ada Internet | `ClientException`, `SocketException` (deteksi lintas platform termasuk web), dan `TimeoutException` (10 detik) ditangani tanpa crash. |
+| C - JSON Mapping Error | `FormatException` dan `TypeError` (misal nama key JSON berubah) ditangkap dan ditampilkan secara informatif. |
+| D - Supabase RLS / Permission | Kode PostgREST `42501` (`PGRST301`/`PGRST302`) dan `rows.isEmpty` pada update/delete diterjemahkan sebagai penolakan akses/RLS. |
+| E - Duplicate / Invalid Data | Kode `23505` (duplikat), `23514` (check constraint), `23502` (not null), dan `22P02` (tipe data) dipetakan ke pesan jelas. |
+
+### Security Checklist
+- Tidak ada `service_role` key di source code maupun riwayat commit (hanya publishable/anon key untuk project latihan).
+- Tidak ada password atau token pribadi di repository.
+- File `.env` dan `.env.*` di-ignore oleh `.gitignore` (`!.env.example`) dan tidak di-commit.
+- Data sensitif/credential tidak ditampilkan pada UI maupun log error.
+- RLS/policy di Supabase dipahami sebagai lapisan keamanan backend.
+- Validasi UI (`CourseFormPage`) tidak menggantikan validasi dan authorization backend.

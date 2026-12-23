@@ -5,6 +5,7 @@ import 'experiments/async_state_page.dart';
 import 'experiments/change_notifier_page.dart';
 import 'experiments/course_model_page.dart';
 import 'experiments/debug_challenge_page.dart';
+import 'experiments/error_security_lab_page.dart';
 import 'experiments/favorite_experiment_page.dart';
 import 'experiments/http_get_page.dart';
 import 'experiments/provider_demo_page.dart';
@@ -146,6 +147,19 @@ class ProfilePage extends StatelessWidget {
                 );
               },
               child: const Text('Eksperimen HTTP GET'),
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const ErrorSecurityLabPage(),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.shield_outlined),
+              label: const Text('Uji Error Handling (Tahap 17)'),
             ),
           ],
         ),

@@ -1,21 +1,34 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/course.dart';
+import '../utils/error_handler.dart';
 import 'course_data_source.dart';
 
 class CourseSupabaseService implements CourseDataSource {
   final supabase = Supabase.instance.client;
 
+  static const Duration _requestTimeout = Duration(seconds: 10);
+
   @override
   Future<List<Course>> getCourses() async {
     try {
-      final data = await supabase.from('courses').select().order('id');
+      final data = await supabase
+          .from('courses')
+          .select()
+          .order('id')
+          .timeout(_requestTimeout);
 
       return (data as List)
           .map((e) => Course.fromJson(e as Map<String, dynamic>))
           .toList();
     } on PostgrestException catch (e) {
-      throw Exception(_errorMessage(e, 'Gagal mengambil course'));
+      logSafeError('CourseSupabaseService.getCourses', e);
+      throw Exception(mapPostgrestError(e, fallback: 'Gagal mengambil course'));
+    } catch (e) {
+      logSafeError('CourseSupabaseService.getCourses', e);
+      throw Exception(
+        mapNetworkError(e, fallback: 'Gagal mengambil course'),
+      );
     }
   }
 
@@ -26,11 +39,16 @@ class CourseSupabaseService implements CourseDataSource {
           .from('courses')
           .insert(course.toJson())
           .select()
-          .single();
+          .single()
+          .timeout(_requestTimeout);
 
       return Course.fromJson(row);
     } on PostgrestException catch (e) {
-      throw Exception(_errorMessage(e, 'Gagal membuat course'));
+      logSafeError('CourseSupabaseService.createCourse', e);
+      throw Exception(mapPostgrestError(e, fallback: 'Gagal membuat course'));
+    } catch (e) {
+      logSafeError('CourseSupabaseService.createCourse', e);
+      throw Exception(mapNetworkError(e, fallback: 'Gagal membuat course'));
     }
   }
 
@@ -41,13 +59,22 @@ class CourseSupabaseService implements CourseDataSource {
           .from('courses')
           .update(course.toJson())
           .eq('id', id)
-          .select();
+          .select()
+          .timeout(_requestTimeout);
 
       if (rows.isEmpty) {
         throw Exception('Course tidak ditemukan atau tidak boleh diubah');
       }
     } on PostgrestException catch (e) {
-      throw Exception(_errorMessage(e, 'Gagal memperbarui course'));
+      logSafeError('CourseSupabaseService.updateCourse', e);
+      throw Exception(
+        mapPostgrestError(e, fallback: 'Gagal memperbarui course'),
+      );
+    } catch (e) {
+      logSafeError('CourseSupabaseService.updateCourse', e);
+      throw Exception(
+        mapNetworkError(e, fallback: 'Gagal memperbarui course'),
+      );
     }
   }
 
@@ -58,19 +85,18 @@ class CourseSupabaseService implements CourseDataSource {
           .from('courses')
           .delete()
           .eq('id', id)
-          .select();
+          .select()
+          .timeout(_requestTimeout);
 
       if (rows.isEmpty) {
         throw Exception('Course tidak ditemukan atau tidak boleh dihapus');
       }
     } on PostgrestException catch (e) {
-      throw Exception(_errorMessage(e, 'Gagal menghapus course'));
+      logSafeError('CourseSupabaseService.deleteCourse', e);
+      throw Exception(mapPostgrestError(e, fallback: 'Gagal menghapus course'));
+    } catch (e) {
+      logSafeError('CourseSupabaseService.deleteCourse', e);
+      throw Exception(mapNetworkError(e, fallback: 'Gagal menghapus course'));
     }
-  }
-
-  String _errorMessage(PostgrestException e, String fallback) {
-    if (e.code == '23505') return 'Kode course sudah dipakai';
-    if (e.code == '23514') return 'Data tidak memenuhi aturan tabel';
-    return e.message.isEmpty ? fallback : e.message;
   }
 }

@@ -4,6 +4,7 @@ import '../../constants.dart';
 import '../../models/course.dart';
 import '../../services/course_api_service.dart';
 import '../../widgets/debug_bar.dart';
+import '../../widgets/error_view.dart';
 
 const String wrongBaseUrl = 'https://course-api-pearl.vercel.app/salah';
 
@@ -72,9 +73,13 @@ class _HttpGetPageState extends State<HttpGetPage> {
                   }
 
                   if (snapshot.hasError) {
-                    return Text(
-                      'Gagal: ${snapshot.error}',
-                      style: const TextStyle(color: Colors.red),
+                    final message = snapshot.error
+                        .toString()
+                        .replaceFirst('Exception: ', '');
+                    return ErrorView(
+                      title: 'Gagal Memuat Data API',
+                      message: message,
+                      onRetry: reload,
                     );
                   }
 
